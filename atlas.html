@@ -5,10 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>词罐 · 看图识词</title>
 <meta name="description" content="7,298 个英文单词的插画图鉴：轻点图片翻面，就能看到单词并听到美式发音。">
+<!-- 站点基础信息（2026-12-02 补 · SEO 基础设施 t5）
+     canonical / og:url / sitemap 刻意不做：站点还没有确定域名，
+     伪造绝对 URL 会让搜索引擎把真实地址判到别处。域名定了各页补一行即可。 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="词罐">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="词罐 · 看图识词">
+<meta property="og:description" content="7,298 个英文单词的插画图鉴：轻点图片翻面，就能看到单词并听到美式发音。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="词罐 · 看图识词">
+<meta name="twitter:description" content="7,298 个英文单词的插画图鉴，轻点图片翻面看单词、听发音。">
 <link rel="icon" href="logo-favicon-64.png"><link rel="icon" href="logo-favicon-64-dark.png" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="logo-touch-180.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
+<!-- 富文本清洗与转义：四页共用一份实现，必须在 data.js/hints.js/app.js 之前加载 -->
+<script src="safe.js"></script>
 </head>
 <body>
 

@@ -29,7 +29,28 @@
       return o;
     } catch (e) { return { words: {}, total: WORDS.length }; }
   }
-  function saveDB() { try { localStorage.setItem(DB_K, JSON.stringify(DB)); } catch (e) { } }
+  /* 存不下就返回 false，绝不吞掉异常（2026-12-02 · t12）
+     wd.build.v1 是全站唯一可能撑爆浏览器配额的键：7000 词各两句 + 12 条批改
+     历史时这个键能到 13 MB 左右，而浏览器一般只给 5 MB —— 所以「存不下」
+     不是理论情况，是用户真的会撞上的路径。
+     原先 `catch (e) { }` 把 QuotaExceededError 吃掉，DB 仍在内存里，界面照常
+     显示「已点亮」，用户刷新页面才发现造句全没了。现在改成返回成败，由调用方
+     回滚内存里的这条记录并给用户可见提示：宁可当场说没存下，也不能假装成功。 */
+  function saveDB() {
+    try { localStorage.setItem(DB_K, JSON.stringify(DB)); return true; }
+    catch (e) { return false; }
+  }
+  /* 单条记录的回滚快照。只浅拷贝数组本身：tries 里的对象从不就地修改。 */
+  function snapRec(r) { return { ok: r.ok.slice(), tries: r.tries.slice(), lit: r.lit }; }
+  function backRec(r, s) { r.ok = s.ok; r.tries = s.tries; r.lit = s.lit; }
+
+  /* 存不下时的统一提示：说清「这一句没存下」、之前的数据还在、能做什么。
+     不写「保存失败」这种不知道后果也不敢动手的措辞。
+     提示里指向的「进度备份」是学习页真实存在的导出功能（study.html #bk），
+     不是编出来的入口。 */
+  var SAVE_FULL = '<div class="w-feedback no">这句没存下来：浏览器给这个页面的本地存储已经满了（一般只有 5 MB 左右）。' +
+    '<span class="fix">这一句没有保存，之前存下的记录没有被改动。可以先到学习页的「进度备份」把现有记录导出一份带走，再清理这台设备的浏览器存储腾出空间。</span></div>';
+
   function rec(k) {
     if (!DB.words[k]) DB.words[k] = { ok: [], tries: [], lit: false };
     if (!DB.words[k].ok) DB.words[k].ok = [];
@@ -43,6 +64,18 @@
     } catch (e) { return { base: '', key: '', model: '', mode: 'direct' }; }
   }
   function saveCfg(c) { try { localStorage.setItem(API_K, JSON.stringify(c)); } catch (e) { } }
+
+  /* ---------- API KEY 掩码（N4 · 2026-12-02） ----------
+     为什么不在输入框里回填真 key：现在是纯静态站、没有第三方脚本，读不走；
+     但将来一旦接入任何统计/广告 SDK，一行 document.getElementById('apKey').value
+     就能把用户的付费 KEY 拿走。所以 DOM 里只放掩码，真 key 只留在 localStorage。
+     真 key 的唯一消费点仍是 callAI()（本文件 headers.Authorization），未改动。 */
+  function maskKey(k) {
+    k = String(k == null ? '' : k);
+    if (!k) return '';
+    if (k.length <= 4) return '••••';
+    return '••••' + k.slice(-4);
+  }
 
   var DB = loadDB();
 
@@ -67,11 +100,17 @@
   var state = { q: '', letter: 'all', status: 'all', page: 0, order: 'az' };
 try { var so = localStorage.getItem('wd.build.order'); if (so === 'deck' || so === 'az') state.order = so; } catch (e) { }
 
-  function esc(s) {
+  /* 转义与富文本清洗统一放在 safe.js，四页共用一份实现（2026-12-02 · 富文本安全 t7）
+     这份本来是全站最完整的一份（五种字符一趟替换、含单引号），现在被提成共享实现，
+     成为 study.js / build.js / app.js 三处的统一标准。
+     兜底同 study.js：safe.js 缺失时退化为全转义，宁可显示裸标签也不放可执行 HTML。 */
+  var esc = (typeof window !== 'undefined' && window.WDesc) || function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
-  }
+  };
+  /* exh / blank 是带 <span class="tw"> <span class="blank"> 的富文本 */
+  var safeHTML = (typeof window !== 'undefined' && window.WDsafe) || esc;
 
   function litNum() {
     var n = 0;
@@ -181,7 +220,9 @@ try { var so = localStorage.getItem('wd.build.order'); if (so === 'deck' || so =
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el.mask.hidden) closeSheet(); });
 
   /* ---------- 造句 ---------- */
-  function exHTML(o) { return o.exh || esc(o.ex); }
+  /* exh 带 <span class="tw"> 高亮，走白名单清洗；ex 是纯文本，走 esc。
+     旧写法 o.exh || esc(o.ex) 把两个不同性质的字段混在一个表达式里，容易漏。 */
+  function exHTML(o) { return o.exh ? safeHTML(o.exh) : esc(o.ex); }
 
   function openWord(k) {
     var o = MAP[k];
@@ -253,11 +294,15 @@ try { var so = localStorage.getItem('wd.build.order'); if (so === 'deck' || so =
     judge(cfg, o, s).then(function (res) {
       btn.disabled = false; btn.textContent = '让 AI 检查';
       if (!res.ok) {
-        fb.innerHTML = '<div class="w-feedback no">' + esc(res.why || '这句还不太对，再改改。') +
+        var failHTML = '<div class="w-feedback no">' + esc(res.why || '这句还不太对，再改改。') +
           (res.fix ? '<span class="fix">可以这样写：' + esc(res.fix) + '</span>' : '') + '</div>';
+        var sFail = snapRec(r);
         r.tries.push({ s: s, ok: false, why: res.why || '', at: Date.now() });
         r.tries = r.tries.slice(-12);
-        saveDB();
+        /* 存不下就把这次批改记录退回内存里的旧状态，并明确告诉用户没存下。
+           批改结论照旧给用户看（那是这次请求的结果），只在后面追加存储提示。 */
+        if (!saveDB()) { backRec(r, sFail); fb.innerHTML = failHTML + SAVE_FULL; }
+        else fb.innerHTML = failHTML;
         return;
       }
       var dup = r.ok.some(function (x) { return norm(x) === norm(s); });
@@ -265,11 +310,19 @@ try { var so = localStorage.getItem('wd.build.order'); if (so === 'deck' || so =
         fb.innerHTML = '<div class="w-feedback no">这句和之前通过的句子一样，换一个新的句子再试。</div>';
         return;
       }
+      var sOk = snapRec(r);
       r.ok.push(s);
       r.tries.push({ s: s, ok: true, why: res.why || '', at: Date.now() });
       r.tries = r.tries.slice(-12);
       if (r.ok.length >= 2) r.lit = true;
-      saveDB();
+      /* 关键闸门：存不下就必须把 ok/tries/lit 一起退回，界面不能显示「已通过」
+         而磁盘上没有。回滚后走下面的提示分支，单词墙、计数、徽标都不会被改成
+         「成功了」的样子 —— 用户看到的和刷新后看到的一致。 */
+      if (!saveDB()) {
+        backRec(r, sOk);
+        fb.innerHTML = SAVE_FULL;
+        return;
+      }
       var now = document.getElementById('wok');
       if (now) now.textContent = String(r.ok.length);
       ta.value = '';
@@ -333,15 +386,12 @@ try { var so = localStorage.getItem('wd.build.order'); if (so === 'deck' || so =
 
   function callAI(cfg, messages) {
     var base = (cfg.base || '').trim().replace(/\/+$/, '');
-    var url = (cfg.mode === 'proxy') ? 'http://127.0.0.1:8790/chat' : base + '/chat/completions';
+    /* 生产只走直连。'proxy' 是开发者本机的调试通道（启动造句代理.bat），
+       这里不留任何本机端口字面量；要调试请自行把它改成本机地址。 */
+    var url = base + '/chat/completions';
     var body = { model: cfg.model, messages: messages, temperature: 0.2, max_tokens: 320 };
     var headers = { 'Content-Type': 'application/json' };
-    if (cfg.mode === 'proxy') {
-      body.base = base;
-      body.key = cfg.key;
-    } else {
-      headers.Authorization = 'Bearer ' + cfg.key;
-    }
+    headers.Authorization = 'Bearer ' + cfg.key;
 
     return fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body) })
       .then(function (res) {
@@ -362,7 +412,7 @@ try { var so = localStorage.getItem('wd.build.order'); if (so === 'deck' || so =
       .catch(function (e) {
         if (e.message && /Failed to fetch|Load failed|NetworkError/i.test(e.message)) {
           var err = new Error('浏览器没能连上 AI 接口（多半是跨域被拦或网络不通）。');
-          err.hint = '可以在「API 设置」里把请求方式改成「本地代理」，再双击运行 启动造句代理.bat。';
+          err.hint = '检查 Base URL 是否填对（要带 /v1 这类根路径）；如果服务商不允许网页直接调用，换一个支持浏览器直连的接口。';
           throw err;
         }
         throw e;
@@ -399,11 +449,19 @@ try { var so = localStorage.getItem('wd.build.order'); if (so === 'deck' || so =
         '<div class="field"><label>Base URL</label><input id="apBase" placeholder="https://api.deepseek.com/v1" value="' + esc(cfg.base) + '"><div class="fh">填到接口根路径（/v1、/api/v3），不要带 /chat/completions</div></div>' +
         '<div class="field"><label>模型</label><input id="apModel" placeholder="deepseek-chat" value="' + esc(cfg.model) + '"><div class="fh" id="apModelHint">填接口里的模型名</div></div>' +
       '</div>' +
-      '<div class="field"><label>API KEY</label><input id="apKey" type="password" placeholder="sk-..." value="' + esc(cfg.key) + '" autocomplete="off"><div class="fh">只保存在本机 localStorage；公用电脑上别存。</div></div>' +
-      '<div class="field"><label>请求方式</label><select id="apMode">' +
-        '<option value="direct">直连（浏览器直接请求接口）</option>' +
-        '<option value="proxy">本地代理（127.0.0.1:8790）</option>' +
-      '</select><div class="fh">直连如果报跨域 / Failed to fetch，就改用本地代理：先运行「启动造句代理.bat」。</div></div>' +
+      '<div class="field"><label>API KEY</label><input id="apKey" type="password" placeholder="' +
+        esc(cfg.key ? maskKey(cfg.key) : 'sk-...') + '" value="" autocomplete="off">' +
+        '<div class="fh" id="apKeyHint">' +
+          (cfg.key
+            ? '已保存在本机（' + esc(maskKey(cfg.key)) + '）。这一栏留空就沿用已存的 KEY；要换就直接填新的。'
+            : '只保存在本机 localStorage；公用电脑上别存。') +
+        '</div></div>' +
+      /* 请求方式已经没有可选项（生产只走浏览器直连），所以这里不再放 <label>——
+         一个不关联任何控件的 label 会让读屏器念一个点不动的字段名。
+         改用与 .field label 同款字重的普通文字，视觉与改动前一致。 */
+      '<div class="field"><div style="font-size:11.5px;letter-spacing:.06em;color:var(--bd-faint);margin-bottom:6px">请求方式</div>' +
+        '<div class="fh" style="margin-top:0">浏览器直接请求上面的接口。如果报「跨域被拦 / Failed to fetch」，' +
+        '多半是这个接口不允许网页直接调用——换一个支持浏览器直连的服务商（DeepSeek、硅基流动等都可以）。</div></div>' +
       '<div class="api-actions"><button class="btn-main" id="apSave">保存设置</button>' +
         '<button class="btn-ghost" id="apTest">测试连接</button>' +
         '<span class="api-msg" id="apMsg"></span></div>'
@@ -411,7 +469,6 @@ try { var so = localStorage.getItem('wd.build.order'); if (so === 'deck' || so =
 
     var sel = document.getElementById('apSel');
     sel.value = pkey;
-    document.getElementById('apMode').value = cfg.mode || 'direct';
     modelHint();
 
     sel.onchange = function () {
@@ -434,14 +491,29 @@ try { var so = localStorage.getItem('wd.build.order'); if (so === 'deck' || so =
         : '填接口里的模型名，例如 deepseek-chat、gpt-4o-mini';
     }
 
+    /* 输入框默认是空的（只带掩码 placeholder）。用户没动它就是「沿用已存的 KEY」，
+       动过就是「换成新的」。这样 DOM 里不会出现完整 key。 */
+    function readKeyInput() {
+      var inp = document.getElementById('apKey');
+      var typed = inp ? String(inp.value || '').trim() : '';
+      if (typed) return typed;                     /* 用户重填了 → 用新的 */
+      var old = loadCfg().key;                     /* 没填 → 沿用已存 */
+      return old || '';
+    }
+
     document.getElementById('apSave').onclick = function () {
       var base = document.getElementById('apBase').value.trim();
-      var key = document.getElementById('apKey').value.trim();
+      var key = readKeyInput();
       var model = document.getElementById('apModel').value.trim();
-      var mode = document.getElementById('apMode').value;
       if (!base || !key || !model) { showApiMsg('三项都要填', 'bad'); return; }
-      saveCfg({ base: base, key: key, model: model, mode: mode });
+      saveCfg({ base: base, key: key, model: model, mode: 'direct' });
       showApiMsg('已保存', 'good');
+      /* 保存后立刻把提示与 placeholder 换成新掩码，并把输入框清空——
+         这样面板在任何时刻都不含完整 key（连刚敲进去的那份也一并清掉）。 */
+      var ki = document.getElementById('apKey');
+      var kh = document.getElementById('apKeyHint');
+      if (ki) { ki.value = ''; ki.placeholder = maskKey(key); }
+      if (kh) kh.textContent = '已保存在本机（' + maskKey(key) + '）。这一栏留空就沿用已存的 KEY；要换就直接填新的。';
       setTimeout(function () {
         closeSheet();
         if (needWord) openWord(needWord);
@@ -450,12 +522,11 @@ try { var so = localStorage.getItem('wd.build.order'); if (so === 'deck' || so =
 
     document.getElementById('apTest').onclick = function () {
       var base = document.getElementById('apBase').value.trim();
-      var key = document.getElementById('apKey').value.trim();
+      var key = readKeyInput();
       var model = document.getElementById('apModel').value.trim();
-      var mode = document.getElementById('apMode').value;
       if (!base || !key || !model) { showApiMsg('三项都要填', 'bad'); return; }
       showApiMsg('正在测试…', '');
-      callAI({ base: base, key: key, model: model, mode: mode }, [
+      callAI({ base: base, key: key, model: model, mode: 'direct' }, [
         { role: 'system', content: '只回复两个字：可用' },
         { role: 'user', content: '测试' }
       ]).then(function (t) {

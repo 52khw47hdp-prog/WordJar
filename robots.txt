@@ -1,0 +1,15 @@
+# 词罐 · robots.txt
+# 2026-12-02 新增（SEO 基础设施 t5）
+#
+# 本文件**故意不含** Sitemap: 行，也不含任何本站域名。
+# 理由：sitemap.xml 的全部价值是一串绝对 URL，而词罐还没有确定域名；
+# 现在写 Sitemap: 等于给爬虫指一条死链。域名确定后追加一行即可，属纯增量改动：
+#
+#   Sitemap: https://<真实域名>/sitemap.xml
+#
+# 也**故意不 Disallow** 任何 .js / .css：
+# build.html 与 atlas.html 都是客户端渲染（读 decks/*.js、data.js 后才出内容），
+# 挡掉脚本会让 Googlebot 抓到空白页，得不偿失。
+
+User-agent: *
+Allow: /

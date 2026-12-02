@@ -124,6 +124,14 @@ html[data-theme="dark"] .fbtn.on { background: #23241d; color: var(--bd-navy); b
   gap: 9px;
 }
 
+/* 数据未到位时的占位（words.js 改为首帧后注入，见 build.html） */
+.wall-msg {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--bd-faint);
+}
+
 .tile {
   position: relative;
   min-height: 56px;

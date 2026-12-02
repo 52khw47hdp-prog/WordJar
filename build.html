@@ -5,11 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>词罐 · 输出造句</title>
 <meta name="description" content="用单词造句，AI 批改，两句正确点亮一个词。">
+<!-- 站点基础信息（2026-12-02 补 · SEO 基础设施 t5）
+     canonical / og:url / sitemap 刻意不做：站点还没有确定域名，
+     伪造绝对 URL 会让搜索引擎把真实地址判到别处。域名定了各页补一行即可。 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="词罐">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="词罐 · 输出造句">
+<meta property="og:description" content="用单词造句，AI 批改，两句正确点亮一个词。写出来的句子比看得懂更牢。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="词罐 · 输出造句">
+<meta name="twitter:description" content="用单词造句，AI 批改，两句正确点亮一个词。">
 <link rel="icon" href="logo-favicon-64.png"><link rel="icon" href="logo-favicon-64-dark.png" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="logo-touch-180.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="build.css">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
+<!-- 富文本清洗与转义：四页共用一份实现。build.js 是运行时动态注入的，这里更要在前面挂好 -->
+<script src="safe.js"></script>
 </head>
 <body>
 
@@ -63,7 +76,7 @@
     <h1 id="wtitle">单词墙</h1>
     <span id="wcount"></span>
   </div>
-  <div class="wall" id="wall"></div>
+  <div class="wall" id="wall"><p class="wall-msg">正在读词表…</p></div>
   <div class="pager" id="pager"></div>
 </main>
 
@@ -78,7 +91,68 @@
   </div>
 </div>
 
-<script src="decks/words.js"></script>
-<script src="build.js"></script>
+<!--
+  数据加载（性能改造 · 2026-12-02）
+  以前这里是一行静态 <script src="decks/words.js">：13.2 MB 的裸 script 会把
+  解析和首屏渲染一起卡住（弱网 brotli 6.3s / 无压缩 50s）。
+  现在改成「首帧画完再注入」，顺序仍是 words.js → build.js，
+  window.WD_DECK 的结构与字段完全不变（build.js 依旧在 onload 之后才执行）。
+
+  整包模式开关：DECK_SRC 只列 decks/words.js 就是整包模式。
+  将来若切按首字母/CEFR 分片，把分片路径按顺序列进这个数组即可；
+  回退整包 = 把 DECK_SRC 改回 ['decks/words.js'] 这一行。
+-->
+<script>
+(function () {
+  var DECK_SRC = ['decks/words.js'];   /* ← 整包模式：一键回退点 */
+  var APP_SRC = 'build.js';
+  var wall = document.getElementById('wall');
+
+  function say(t) {
+    if (wall) wall.innerHTML = '<p class="wall-msg">' + t + '</p>';
+  }
+
+  function inject(src, onload) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = onload;
+    s.onerror = function () {
+      say('没找到 ' + src + '，检查一下文件是否在旁边（decks/ 目录）。');
+    };
+    document.head.appendChild(s);
+  }
+
+  function loadData(i) {
+    if (i >= DECK_SRC.length) return inject(APP_SRC, null);
+    inject(DECK_SRC[i], function () { loadData(i + 1); });
+  }
+
+  /* 双 rAF：确保首屏（导航、首字母、筛选、标题）已经画出来，再开始下 13 MB。
+     后台标签页的 rAF 会被浏览器暂停，所以同时挂一个 400ms 定时器兜底，
+     谁先到谁触发，另一个作废 —— 否则后台打开会一直停在占位状态。 */
+  var fired = false;
+
+  function go() {
+    if (fired) return;
+    fired = true;
+    loadData(0);
+  }
+
+  function start() {
+    setTimeout(go, 400);
+    if (window.requestAnimationFrame) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(go);
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+</script>
 </body>
 </html>

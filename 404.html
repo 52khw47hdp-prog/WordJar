@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>页面不存在 · 词罐</title>
+<meta name="description" content="这个地址没有对应的页面。回到词罐首页，继续学日常口语、情景单词、看图识词与输出造句。">
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo-favicon-64.png"><link rel="icon" href="logo-favicon-64-dark.png" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="logo-touch-180.png">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<style>
+  /* 404 页专用：沿用首页的 .shell / .head / .foot 骨架，只补中间这块 */
+  .nf {
+    margin: auto 0;
+    padding: clamp(28px, 4vw, 52px) 0;
+  }
+  .nf-code {
+    margin: 0 0 6px;
+    font-size: clamp(56px, 9vw, 92px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .02em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .nf h1 {
+    margin: 0 0 14px;
+    font-size: clamp(20px, 2.2vw, 26px);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: .02em;
+    color: #052050;
+  }
+  .nf p {
+    margin: 0 0 26px;
+    max-width: 34em;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--sub);
+  }
+  .nf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nf-links a {
+    display: inline-block;
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fffdf9;
+    font-size: 13px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color .2s ease, color .2s ease;
+  }
+  .nf-links a:hover { border-color: #e6cfa8; color: #1d4f8f; }
+  .nf-links a.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .nf-links a.primary:hover { background: #24483e; border-color: #24483e; color: #fff; }
+
+  html[data-theme="dark"] .nf h1 { color: var(--ink); }
+  html[data-theme="dark"] .nf-links a { background: #1b1c17; border-color: var(--line); color: var(--ink); }
+  html[data-theme="dark"] .nf-links a:hover { border-color: #3a3b32; color: #a9c3e2; }
+  html[data-theme="dark"] .nf-links a.primary { background: var(--accent); border-color: var(--accent); color: #141512; }
+
+  @media (max-width: 640px) {
+    .nf { padding: 30px 0; }
+    .nf-links a { padding: 8px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <header class="head">
+    <a class="mark" href="/index.html">
+      <img class="mk mk-l" src="logo-h88.png" alt="词罐 · Collect Words. Connect the World. 装进单词，融入世界。"><img class="mk mk-d" src="logo-h88-d.png" alt="">
+    </a>
+    <div class="head-right">
+      <button class="theme-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">
+        <svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24"><path d="M15.4 4.4a8.1 8.1 0 1 0 4.2 12.4 8.9 8.9 0 0 1-4.2-12.4z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="nf">
+    <p class="nf-code">404</p>
+    <h1>这个地址没有页面</h1>
+    <p>可能是链接里的单词拼错了，或者这一页还没做出来。下面的入口都还能用。</p>
+    <ul class="nf-links">
+      <li><a class="primary" href="/index.html">回首页</a></li>
+      <li><a href="/study.html?deck=oral">日常口语</a></li>
+      <li><a href="/study.html?deck=words">情景单词</a></li>
+      <li><a href="/atlas.html">看图识词</a></li>
+      <li><a href="/build.html">输出造句</a></li>
+    </ul>
+  </main>
+
+  <footer class="foot">
+    <span>学习记录、换图与进度全部保存在本机浏览器，不上传服务器。</span>
+  </footer>
+
+</div>
+
+<script>
+/* 404 页只在托管环境被服务器吐出，那时用绝对路径 /index.html 才正确
+   （否则访问 /a/b/c 时相对路径会解析成 /a/b/index.html）。
+   但创始人是双击 file:// 用的，绝对路径在本地会指到磁盘根 —— 所以本地改回相对。 */
+(function () {
+  if (location.protocol === 'file:') {
+    var links = document.querySelectorAll('a[href^="/"]');
+    for (var i = 0; i < links.length; i++) {
+      links[i].setAttribute('href', links[i].getAttribute('href').slice(1));
+    }
+  }
+})();
+</script>
+
+</body>
+</html>

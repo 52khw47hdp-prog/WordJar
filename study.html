@@ -4,10 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>词罐 · 学习</title>
+<meta name="description" content="整句仿效、回环熟诵、FSRS 间隔重复，一次练一张卡。日常口语与情景单词两套牌组，学习记录只保存在本机浏览器。">
+<!-- 站点基础信息（2026-12-02 补 · SEO 基础设施 t5）
+     canonical / og:url / sitemap 刻意不做：站点还没有确定域名，
+     伪造绝对 URL 会让搜索引擎把真实地址判到别处。域名定了各页补一行即可。 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="词罐">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="词罐 · 学习">
+<meta property="og:description" content="整句仿效、回环熟诵、FSRS 间隔重复，一次练一张卡。日常口语与情景单词两套牌组，学习记录只保存在本机浏览器。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="词罐 · 学习">
+<meta name="twitter:description" content="整句仿效、回环熟诵、FSRS 间隔重复，一次练一张卡。学习记录只保存在本机浏览器。">
 <link rel="icon" href="logo-favicon-64.png"><link rel="icon" href="logo-favicon-64-dark.png" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="logo-touch-180.png">
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
+<!-- 富文本清洗与转义：四页共用一份实现，必须在 study.js 之前加载 -->
+<script src="safe.js"></script>
 </head>
 <body>
 
@@ -29,6 +43,12 @@
 </header>
 
 <main class="stage">
+  <!-- 页面级一级标题（视觉隐藏，见 theme.css 的 .sr-only）
+       这一页原先完全没有 h1，只有 endbox 里一个 h2「这一轮做完了」，
+       文档大纲从 h2 起跳。补 sr-only h1 后大纲为 h1「学习」→ h2「这一轮做完了」，层级正常。
+       文案用静态「学习」而不联动牌组名：study.js 的 init()（el.dname.textContent = deck.name）
+       正在被 t6/t7 改动，此时插入一行会制造冲突，故用不依赖 JS 的静态标题。 -->
+  <h1 class="sr-only">学习</h1>
   <div class="card" id="card">
     <div class="face" id="front"><p class="loading">正在读牌组…</p></div>
     <div class="face back" id="back" hidden></div>
@@ -40,7 +60,7 @@
       <a href="index.html">回首页</a>
     </div>
   </div>
-  <p class="tip">点卡片或按空格看答案 · 按钮上是这次选择的下次间隔 · 1 忘记 / 2 模糊 / 3 记得 / 4 太简单</p>
+  <p class="tip">点卡片或按空格看答案 · 按钮上是这次选择的下次间隔 · 1 忘记 / 2 模糊 / 3 记得 / 4 太简单 · 「每天新学」只管新句，到期的复习句照常出现、不占这个名额</p>
 </main>
 
 <footer class="bottom">
@@ -53,17 +73,36 @@
   </div>
   <div class="tools">
     <button id="snd" class="tool" hidden>🔊 再听一遍 <kbd>R</kbd></button>
-    <label class="tool lim">每天新卡
+    <!-- 文字由 study.js 的 RP_TIMES 填，改次数只改 JS 一处，两边不会写岔 -->
+    <button id="rp" class="tool" hidden>🔁 连播 3 次</button>
+    <!-- 「每天新学」只限新句子；已经到期的复习句照常排进队列，不占这个名额。
+         这是 buildQueue() 的真实语义（queue = due.concat(fresh.slice(0, room))），
+         文案必须照实说，否则用户会以为选了 20 就只学 20 张。
+         括号里的耗时按稳定期（学满半年左右）每天实际要花的时间估算，
+         数据来自 FSRS 真实权重模拟（每次 6 秒含听音）。不写虚高数字：
+         50 档后期就是三小时量级，提前说清比让用户中途放弃强。 -->
+    <label class="tool lim" title="每天新学多少句新卡。已经到期的复习句会在此基础上照常出现，不占这 N 句的额度。">每天新学
       <select id="limit">
-        <option value="10">10 张</option>
-        <option value="20">20 张</option>
-        <option value="40">40 张</option>
+        <option value="10">10 张 · 约 35 分</option>
+        <option value="20">20 张 · 约 70 分</option>
+        <option value="40">40 张 · 约 2 时 20 分</option>
+        <option value="50">50 张 · 约 3 时</option>
         <option value="0">不限</option>
       </select>
     </label>
+    <button class="tool" id="bk" title="导出或导入学习进度">进度备份</button>
     <a class="tool" href="index.html">返回首页</a>
   </div>
 </footer>
+
+<!-- 进度备份面板：换设备时把学习进度带走 -->
+<div class="bkwrap" id="bkwrap" hidden>
+  <div class="bkbox" role="dialog" aria-modal="true" aria-labelledby="bkt">
+    <h3 id="bkt">学习进度备份</h3>
+    <div class="bkbody" id="bkbody"></div>
+    <div class="bkacts" id="bkacts"></div>
+  </div>
+</div>
 
 <script src="study.js"></script>
 </body>

@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>词罐</title>
 <meta name="description" content="词罐 · Collect Words. Connect the World. 装进单词，融入世界。">
+<!-- 站点基础信息（2026-12-02 补 · SEO 基础设施 t5）
+     canonical / og:url / sitemap 均**刻意不做**：站点还没有确定域名，
+     伪造绝对 URL 会让搜索引擎把真实地址判到别处，伤害滞后且难修。
+     等域名确定后，各页 head 里补一行 canonical 即可，属纯增量。 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="词罐">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="词罐 · 装进单词，融入世界">
+<meta property="og:description" content="日常口语、情景单词、看图识词、输出造句四条学习路径。整句仿效、回环熟诵、有效重复，记录只存在本机浏览器。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="词罐 · 装进单词，融入世界">
+<meta name="twitter:description" content="日常口语、情景单词、看图识词、输出造句四条学习路径。整句仿效、回环熟诵、有效重复，记录只存在本机浏览器。">
 <link rel="icon" href="logo-favicon-64.png"><link rel="icon" href="logo-favicon-64-dark.png" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="logo-touch-180.png">
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="theme.css">
@@ -30,6 +42,13 @@
   </header>
 
   <main class="list">
+
+    <!-- 页面级一级标题（视觉隐藏，见 theme.css 的 .sr-only）
+         为什么不直接显示：home.css 没有任何 h1 尺寸/边距重置，直接暴露会带浏览器
+         默认 32px 粗体并改变 .list 的 4 列网格分布，违反「不改变视觉布局」。
+         文案与 logo 的 alt 刻意不同：alt 说明「这个标志是什么」，h1 说明「这一页是什么」，
+         避免读屏用户听到两遍同一句话。 -->
+    <h1 class="sr-only">词罐 · 英语口语与词汇</h1>
 
     <a class="row" href="study.html?deck=oral">
       <span class="idx">01</span>
@@ -82,6 +101,26 @@
 
 <script>
 (function () {
+  /* ---------- 站点规模常量（2026-12-02 · t12 · N5） ----------
+     首页只加载 theme.js，不加载任何牌组（decks/words.js 12.6 MB、
+     decks/oral.js 3.4 MB、data.js 0.5 MB）—— 为了首页四个数字去拉十几 MB
+     数据是不划算的，所以这四个总数只能是常量。问题不在"有常量"，在于原先
+     它们散落在四行里、换个牌组没人知道要改哪几处，改漏一处也不报错。
+     现在统一收到这里：换牌组 / 增量导入词表 / 补写字段之后，**只改这一块**。
+     各数字的出处（已逐个核过，不是抄来的）：
+       words  14706 = decks/words.js 的 WD_DECK.cards.length
+       oral    9004 = decks/oral.js 的 WD_DECK.cards.length
+       atlas   7298 = data.js 的 WA_WORDS.length（图鉴词条数）
+       build   7000 = words.js 去重后的词数（build.js 按 w 小写去重，
+                      14706 张卡片含大量同词多义，实际 7000 个词）
+     注意 words 与 build 的数字不同是正常的：一个按卡片数、一个按去重词数。 */
+  var SITE_TOTALS = {
+    words: 14706,
+    oral: 9004,
+    atlas: 7298,
+    build: 7000
+  };
+
   function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   function readStats(key, total) {
@@ -100,16 +139,20 @@
     if (pct) pct.textContent = (learned ? (p >= 10 ? p.toFixed(0) : p.toFixed(1)) : '0') + '%';
   }
 
-  var a = readStats('words', 14706);
+  /* 两个牌组：wd.stat.<deck> 里有 total 就用它（真在学的人拿到真实进度），
+     没学过则退到 SITE_TOTALS。 */
+  var a = readStats('words', SITE_TOTALS.words);
   paint('p-words', 'n-words', a.learned, a.total);
-  var b = readStats('oral', 9004);
+  var b = readStats('oral', SITE_TOTALS.oral);
   paint('p-oral', 'n-oral', b.learned, b.total);
 
   var mast = [];
   try { mast = JSON.parse(safeGet('guang.atlas.mastered.v1') || '[]') || []; } catch (e) { mast = []; }
-  paint('p-atlas', 'n-atlas', mast.length, 7298);
+  paint('p-atlas', 'n-atlas', mast.length, SITE_TOTALS.atlas);
 
-  var lit = 0, buildTotal = 7000;
+  /* 造句：wd.build.v1.total 由 build.js 写入（它知道真实去重词数），
+     没有这个键（没打开过造句页）时才用 SITE_TOTALS.build。 */
+  var lit = 0, buildTotal = SITE_TOTALS.build;
   try {
     var bo = JSON.parse(safeGet('wd.build.v1') || '{}') || {};
     if (bo.total) buildTotal = bo.total;

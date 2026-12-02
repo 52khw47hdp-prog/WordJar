@@ -1,6 +1,22 @@
 /* 词罐 · 深浅色主题 */
 :root { color-scheme: light; }
 
+/* 仅供屏幕阅读器：视觉上不可见，但在无障碍树与文档大纲里正常存在。
+   用途：index.html / study.html 缺 h1，补一个视觉隐藏的一级标题。
+   放在 theme.css 是因为四个页面都加载它（index:10 / study:9 / build:11 / atlas:10），
+   一处定义四处可用，不新增任何网络请求。 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #141512;

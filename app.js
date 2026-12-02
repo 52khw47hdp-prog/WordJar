@@ -316,9 +316,17 @@
     shown = end;
   }
 
-  function esc(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  /* 转义与富文本清洗统一放在 safe.js，四页共用一份实现（2026-12-02 · 富文本安全 t7）
+     这份原先是三份里最简的（只转 & < > "，且 String(s) 遇到 null 会得到 "null"）。
+     现在与 study.js / build.js 用同一个 WDesc。
+     兜底：safe.js 缺失时退化为全转义（安全侧），并留一条 console 提示便于排查。 */
+  var esc = (typeof window !== 'undefined' && window.WDesc) || function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  if (typeof window !== 'undefined' && !window.WDesc && window.console) {
+    console.warn('[词罐] safe.js 未加载，转义已使用内置兜底实现。');
   }
 
   /* ---------- 翻转 + 发音 ---------- */
@@ -522,11 +530,19 @@
       startBaidu({ q: v || bWord() });
     });
 
+    /* 生产默认没有本机搜图服务：三个搜图入口从一开始就不渲染，
+       避免面板先闪一下「百度搜图 / 搜狗搜图 / Bing 搜图」再消失。
+       开发者在上面把 SVC 打开后，它们会自动回到工具栏。 */
+    if (!svcOn()) hideSrcButtons(el);
+
     return el;
   }
 
-  /* ---------- 在线搜图：多关键词搜 + 相关度排序 + 候选缩略图 ---------- */
-  var SVC = 'http://127.0.0.1:8787';
+  /* ---------- 在线搜图：多关键词搜 + 相关度排序 + 候选缩略图 ----------
+     本机找图服务（启动找图服务.bat）只是开发者自己补图时的工具：正式用户——尤其手机用户——
+     不可能去运行本机脚本，所以这里默认关闭，生产路径不连任何本机端口。
+     开发者要在本机启用，把它改成 'http://localhost:8787'（端口见那个 .bat）。 */
+  var SVC = '';
   var bState = null;
 
   var lastSrc = 'baidu';
@@ -556,7 +572,10 @@
     return s === 'sogou' ? '搜狗图' : (s === 'bing' ? 'Bing 图' : '百度图');
   }
 
+  function svcOn() { return !!SVC; }
+
   function svcSearch(q, pn, src) {
+    if (!svcOn()) return Promise.resolve({ items: [] });
     return fetch(SVC + '/search?w=' + encodeURIComponent(q) + '&pn=' + (pn || 0) +
       '&src=' + encodeURIComponent(src || 'baidu'), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); });
@@ -662,6 +681,11 @@
     opt = opt || {};
     var src = opt.src || lastSrc || 'baidu';
     lastSrc = src;
+
+    /* 没有本机服务：一个字都不往网络上发，也不进「搜索中」状态，直接给可读的降级提示。
+       放在最前面，是为了避免 UI 先闪一下搜索中再被撤掉。 */
+    if (!svcOn()) { serviceOffline(src); return; }
+
     var word = bWord(), zh = bGloss(), qs;
     if (opt.q) qs = [opt.q];
     else if (opt.mode === 'en') qs = [word];
@@ -807,7 +831,37 @@
     window.open('https://image.baidu.com/search/index?tn=baiduimage&word=' + encodeURIComponent(q), '_blank');
   }
 
+  /* 收起三个「在线搜图」入口。生产默认无本机服务，留着就是三个死按钮。 */
+  function hideSrcButtons(edEl) {
+    if (!edEl) return;
+    ['baidu', 'sogou', 'bing'].forEach(function (a) {
+      var b = edEl.querySelector('[data-act="' + a + '"]');
+      if (b) b.hidden = true;
+    });
+  }
+
+  /* 本机找图服务未启用（生产默认）：给出可读提示 + 明确还能做什么，不留空白、不提 .bat */
+  function serviceOffline(src) {
+    if (!ed) return;
+    /* ① 收起「百度搜图 / 搜狗搜图 / Bing 搜图」三个入口：生产环境它们点开也只有一句「没开」，
+          留着就是三个死按钮。换图的真实可用路径是选图 / 拖入 / 粘贴。 */
+    hideSrcButtons(ed);
+    /* ② 搜索框、候选缩略图、「确认用这张」一并收起 */
+    ed.querySelector('.ed-baidubar').hidden = true;
+    ed.querySelector('.ed-thumbs').innerHTML = '';
+    ed.querySelector('.ed-thumbs').hidden = true;
+    ed.querySelector('.ed-badge').textContent = '';
+    ed.querySelector('.ed-frame').classList.remove('on');
+    setSearching(false);
+    /* ③ 一句话告诉用户「还能怎么换图」，而不是告诉他有个功能用不了 */
+    ed.querySelector('.ed-cap').textContent =
+      '想换这张词的图：点「从电脑选图」、把图片拖进来，或者直接 Ctrl+V 粘贴。' +
+      '换好的图只存在你自己的浏览器里。';
+  }
+
+  /* 开发者本机服务开着但连不上（只在 SVC 被手动启用时可能走到）：同样不提让用户跑 .bat */
   function serviceDown(q) {
+    if (!ed) return;
     ed.querySelector('.ed-baidubar').hidden = false;
     ed.querySelector('.ed-thumbs').hidden = true;
     ['prev', 'next', 'use', 'qgo', 'qen', 'qzh'].forEach(function (a) {
@@ -817,8 +871,8 @@
     ed.querySelector('.ed-badge').textContent = '';
     ed.querySelector('.ed-frame').classList.remove('on');
     ed.querySelector('.ed-cap').textContent =
-      '没连上本地找图服务：双击文件夹里的「启动找图服务.bat」，再点一次「百度搜图 / 搜狗搜图 / Bing 搜图」。';
-    toast('没连上找图服务，先在文件夹里启动「启动找图服务.bat」');
+      '在线搜图暂时连不上。可以「从电脑选图」、把图片拖进来，或者 Ctrl+V 粘贴来换图。';
+    toast('在线搜图暂时不可用，可以选图 / 拖入 / 粘贴来换图');
   }
 
   function openEditor(index) {
