@@ -1,0 +1,203 @@
+/* 词罐 · 深浅色主题 */
+:root { color-scheme: light; }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141512;
+  --paper: #141512;
+  --ink: #eae7de;
+  --sub: #a9a59b;
+  --muted: #a9a59b;
+  --faint: #8c887f;
+  --line: #2b2c26;
+  --card: #1b1c17;
+  --accent: #78b49c;
+}
+
+/* ── 切换按钮 ── */
+.theme-btn {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: inherit;
+  transition: color .2s, border-color .2s, transform .2s;
+}
+.theme-btn:hover { color: var(--ink); border-color: var(--muted); }
+.theme-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; }
+.theme-btn .ic-moon { display: none; }
+.theme-btn.is-dark .ic-sun { display: none; }
+.theme-btn.is-dark .ic-moon { display: block; }
+
+.head-right { display: flex; align-items: center; gap: 12px; }
+.nav-top .theme-btn { align-self: center; }
+.bar .theme-btn { margin-left: 2px; }
+
+/* ── 首页 ── */
+html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+.mk { display: block; width: auto; }
+
+/* 深色模式换成米白版整枚 logo（图形结构不变，只换深蓝色），背景保持透明 */
+.mk-l { display: block; }
+.mk-d { display: none; }
+html[data-theme="dark"] .mk-l { display: none; }
+html[data-theme="dark"] .mk-d { display: block; }
+html[data-theme="dark"] .row:hover { background: #191a16; }
+html[data-theme="dark"] .bar { background: #2b2c26; }
+html[data-theme="dark"] .cnt { color: var(--faint); }
+html[data-theme="dark"] .go { color: var(--faint); }
+
+/* ── 学习页 ── */
+html[data-theme="dark"] .bar { border-bottom-color: var(--line); }
+html[data-theme="dark"] .card {
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: 0 24px 60px -46px rgba(0, 0, 0, .9);
+}
+html[data-theme="dark"] .hintbtn { background: #201f19; border-color: #3a382e; color: #b9a97f; }
+html[data-theme="dark"] .hintbtn em { color: #e0c99b; }
+html[data-theme="dark"] .sent { color: var(--ink); }
+html[data-theme="dark"] .blank,
+html[data-theme="dark"] .card .blank {
+  background: repeating-linear-gradient(90deg, rgba(220, 200, 160, .22), rgba(220, 200, 160, .22) 6px, transparent 6px, transparent 12px);
+}
+html[data-theme="dark"] .show { background: #eae7de; color: #16170f; }
+html[data-theme="dark"] .show:hover { background: #fffdf6; }
+html[data-theme="dark"] .grades button {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .g.again { background: #2a1a17; border-color: #4a2c26; color: #ef9d8d; }
+html[data-theme="dark"] .g.hard { background: #262016; border-color: #453a26; color: #e2c48c; }
+html[data-theme="dark"] .g.good { background: #1a2620; border-color: #2d443a; color: #a9d0b6; }
+html[data-theme="dark"] .g.easy { background: #172428; border-color: #2a3f45; color: #a5ccd3; }
+html[data-theme="dark"] .grades .next { color: #8d897f; }
+html[data-theme="dark"] kbd { color: #8d897f; border-color: #35362e; background: #23241d; }
+html[data-theme="dark"] .tool,
+html[data-theme="dark"] .lim { color: var(--sub); border-color: var(--line); background: transparent; }
+html[data-theme="dark"] .lim select { background: var(--card); color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .endacts button { background: #1e2a23; border-color: #31463a; color: #a9d0b6; }
+html[data-theme="dark"] .endacts a { color: var(--sub); }
+html[data-theme="dark"] .mode { border-color: var(--line); color: var(--faint); }
+html[data-theme="dark"] .stat { color: #9a968c; }
+html[data-theme="dark"] .stat em { color: var(--ink); }
+html[data-theme="dark"] .stat.dim em { color: #9a968c; }
+html[data-theme="dark"] .tip { color: #878379; }
+
+/* 学习页内容文字：深色下整体提亮 */
+html[data-theme="dark"] .lab { color: #8f8b81; }
+html[data-theme="dark"] .sent { color: #eae7de; }
+html[data-theme="dark"] .blank { border-bottom-color: #6a5c40; background: repeating-linear-gradient(90deg, rgba(200, 180, 140, .18), rgba(200, 180, 140, .18) 6px, transparent 6px, transparent 12px); }
+html[data-theme="dark"] .w { color: #f1eee6; }
+html[data-theme="dark"] .ipa { color: #9a968c; }
+html[data-theme="dark"] .pic { background: #262720; box-shadow: 0 18px 36px -28px rgba(0, 0, 0, .9); }
+html[data-theme="dark"] .ex { color: #d3cfc5; }
+html[data-theme="dark"] .zh { color: #aaa69c; }
+html[data-theme="dark"] .lv { color: #8f8b81; border-color: var(--line); }
+html[data-theme="dark"] .zh-big { color: #eae7de; }
+html[data-theme="dark"] .sub-hint { color: #9a958b; }
+html[data-theme="dark"] .en-big { color: #f1eee6; }
+html[data-theme="dark"] .zh-line { color: #9a968c; }
+html[data-theme="dark"] .explain { color: #bbb6aa; border-left-color: #3a3b32; }
+html[data-theme="dark"] .scene { color: #9a968c; }
+html[data-theme="dark"] .sec-t { color: #8f8b81; }
+html[data-theme="dark"] .sec { border-top-color: #33342c; }
+html[data-theme="dark"] .sec-b { color: #d3cfc5; }
+html[data-theme="dark"] .sec-b b { color: #f1eee6; }
+html[data-theme="dark"] .sec-b em { color: #e0a67f; }
+html[data-theme="dark"] .colloc { color: #9a968c; }
+html[data-theme="dark"] .hintbtn .tip { color: #a9a59b; }
+html[data-theme="dark"] .endbox h2 { color: var(--ink); }
+html[data-theme="dark"] .endacts a { color: var(--sub); }
+html[data-theme="dark"] .lim select option { background: #1b1c17; color: #eae7de; }
+/* ── 图鉴页 ── */
+html[data-theme="dark"] body { background: var(--paper); }
+html[data-theme="dark"] .nav { background: rgba(20, 21, 18, .88); }
+html[data-theme="dark"] .search input {
+  background: #1d1e18;
+  color: var(--ink);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .search svg { filter: invert(1); opacity: .3; }
+html[data-theme="dark"] .chip { background: rgba(255, 255, 255, .05); color: #a9a59b; }
+html[data-theme="dark"] .chip:hover { color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .chip .cfill { background: rgba(120, 180, 156, .2); }
+html[data-theme="dark"] .chip.full { background: #2a2517; border-color: #4a3f22; color: #e8c98c; }
+html[data-theme="dark"] .chip.full.on { background: #4a3c1c; border-color: #4a3c1c; color: #ffe6a8; }
+html[data-theme="dark"] .chip.on { background: #eae7de; border-color: #eae7de; color: #16170f; }
+html[data-theme="dark"] .chip.on .cfill { background: rgba(0, 0, 0, .18); }
+html[data-theme="dark"] .prog-bar { background: #2b2c26; box-shadow: none; }
+html[data-theme="dark"] .prog-n { color: var(--accent) !important; }
+
+html[data-theme="dark"] .inner .face {
+  background: #1b1c17;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 0 0 1px rgba(255, 255, 255, .06);
+}
+html[data-theme="dark"] .inner .back { background: linear-gradient(168deg, #1e1f19 0%, #191a15 100%); }
+html[data-theme="dark"] .back .w { color: #eae7de; }
+html[data-theme="dark"] .back .p { color: #9a968c; }
+html[data-theme="dark"] .back .z { color: #bab5aa; }
+html[data-theme="dark"] .back .pos { color: #8c887f; }
+html[data-theme="dark"] .back .dot { background: #5b5648; }
+
+html[data-theme="dark"] .front .edit,
+html[data-theme="dark"] .front .snd,
+html[data-theme="dark"] .know {
+  background: rgba(24, 25, 21, .82);
+  color: #ddd9cf;
+}
+html[data-theme="dark"] .front .edit svg,
+html[data-theme="dark"] .front .snd svg { filter: invert(1); opacity: .8; }
+
+html[data-theme="dark"] .ed-mask { background: rgba(0, 0, 0, .66); }
+html[data-theme="dark"] .ed-panel { background: #1b1c17; box-shadow: 0 -12px 44px rgba(0, 0, 0, .55); }
+html[data-theme="dark"] .ed-w { color: #eae7de; }
+html[data-theme="dark"] .ed-p { color: #9a968c; }
+html[data-theme="dark"] .ed-z { background: #262720; color: #b8b3a8; }
+html[data-theme="dark"] .ed-close { background: #262720; color: #ddd9cf; }
+html[data-theme="dark"] .ed-stage img { background: #262720; }
+html[data-theme="dark"] .ed-lbar { background: #2b2c26; box-shadow: none; }
+html[data-theme="dark"] .ed-q { background: #23241d; color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .ed-qhint { color: #8d8a80; }
+html[data-theme="dark"] .ed-cap { color: #9a968c; }
+html[data-theme="dark"] .ed-thumbs .th,
+html[data-theme="dark"] .slot,
+html[data-theme="dark"] .ed-stage img { background: #262720; }
+html[data-theme="dark"] .ed-thumbs .th.on { box-shadow: 0 0 0 2px var(--accent); }
+html[data-theme="dark"] .ed-thumbs .th.on::after { background: #eae7de; color: #16170f; }
+html[data-theme="dark"] .slot.on { box-shadow: 0 0 0 2px var(--accent); }
+html[data-theme="dark"] .slot.add { color: #8d8a80; border-color: #3a3b32; }
+html[data-theme="dark"] .slot.add span { color: #8d8a80; }
+html[data-theme="dark"] .ed-tools button,
+html[data-theme="dark"] .ed-more button,
+html[data-theme="dark"] .ed-urlbox button {
+  background: #23241d;
+  color: var(--ink);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .ed-tools button:hover,
+html[data-theme="dark"] .ed-more button:hover,
+html[data-theme="dark"] .ed-urlbox button:hover { background: #2b2c26; border-color: #3a3b32; }
+html[data-theme="dark"] .ed-tools button.hot { background: #2a1a17; border-color: #4a2c26; color: #ef9d8d; }
+html[data-theme="dark"] .ed-tools button.hot:hover { background: #33201c; border-color: #5a352d; }
+html[data-theme="dark"] .ed-tools button.src { background: #23241d; border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] .ed-tools button.src:hover { background: #2b2c26; border-color: #3a3b32; }
+html[data-theme="dark"] .ed-baidubar .mini { background: #23241d; color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .ed-baidubar .mini.hot { background: #1e2a23; border-color: #31463a; color: #a9d0b6; }
+html[data-theme="dark"] .ed-urlbox input { background: #23241d; color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .edited-n { background: #2a1a17; color: #ef9d8d; }
+html[data-theme="dark"] .know:hover { background: #2a1a17; color: #ef9d8d; }
+html[data-theme="dark"] .know.undo:hover { background: #1e2a23; color: #a9d0b6; }
+html[data-theme="dark"] footer { color: #8c887f; border-top-color: var(--line); }
+html[data-theme="dark"] footer a { color: #a9a59b; border-bottom-color: #3a3b32; }
+html[data-theme="dark"] .empty { color: var(--muted); }
+html[data-theme="dark"] #toast { background: rgba(234, 231, 222, .92); color: #141512; }
+html[data-theme="dark"] #toast .tact { color: #8a5a1a; border-bottom-color: rgba(138, 90, 26, .4); }

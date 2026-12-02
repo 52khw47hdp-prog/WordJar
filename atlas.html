@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>词罐 · 看图识词</title>
+<meta name="description" content="7,298 个英文单词的插画图鉴：轻点图片翻面，就能看到单词并听到美式发音。">
+<link rel="icon" href="logo-favicon-64.png"><link rel="icon" href="logo-favicon-64-dark.png" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="logo-touch-180.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="nav-top">
+      <div class="brand">
+        <a class="logo" href="index.html" title="回首页"><img class="mk mk-l" src="logo-h64.png" alt="词罐"><img class="mk mk-d" src="logo-h64-d.png" alt=""></a>
+        <span class="prog" id="prog" title="已掌握进度">
+          <span class="prog-bar"><i id="prog-fill"></i></span>
+          <span class="prog-n" id="prog-n">0%</span>
+        </span>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 L21 21"></path>
+        </svg>
+        <input id="q" type="search" placeholder="搜索单词或释义" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="theme-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">
+        <svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24"><path d="M15.4 4.4a8.1 8.1 0 1 0 4.2 12.4 8.9 8.9 0 0 1-4.2-12.4z"/></svg>
+      </button>
+    </div>
+    <nav class="chips" id="chips" aria-label="单词分类"></nav>
+    <nav class="chips lv" id="lvchips" aria-label="难度分类"><span class="lv-lab">难度</span></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="bar">
+    <h1 id="title">全部单词</h1>
+    <span id="count"></span>
+    <span class="tip">轻点图片翻面 · 自动发音 · 左上 ✎ 换图</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div id="sentinel" style="height:1px"></div>
+</main>
+
+<footer>
+  插画、释义与录音来自 <a href="https://github.com/designfuchen/word-atlas" target="_blank" rel="noopener">Word Atlas</a> · CC BY 4.0<br>
+  本站仅重新组织与压缩素材用于个人学习
+</footer>
+
+<script src="data.js"></script>
+<script src="hints.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+# ============================================================
+# 词罐 .gitignore
+# 目的：只把「真源码 + 内容数据 + 媒体」纳入版本控制，
+#       一次性调试脚本、浏览器缓存、系统垃圾一律排除。
+# ============================================================
+
+# ---------- 1. 一次性调试脚本（审计期临时产物，非产品代码） ----------
+/k.js
+/k2.js
+/s2.js
+/s3.js
+/s4.js
+/s5.js
+/ov.js
+/size.js
+
+# ---------- 2. 抓图服务的运行日志 ----------
+find-image.log
+*.log
+
+# ---------- 3. 审计过程产生的抓取缓存与快照 ----------
+# 说明：_audit/ 当前在仓库之外（D:\WordJar\_audit），此处为将来被移入时兜底
+/_audit/chrome-profile*
+/_audit/dom-*.txt
+/_audit/err-*.txt
+
+# ---------- 4. 依赖与构建产物 ----------
+node_modules/
+package-lock.json
+dist/
+build/
+*.map
+
+# ---------- 5. 系统与编辑器垃圾 ----------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.tmp
+*.temp
+*~
+*.bak
+~$*
+
+# ---------- 6. 本机环境与配置（含密钥） ----------
+.env
+.env.*
+*.local
+config.local.*
+apikey.*
+*密钥*
+*KEY.txt
+
+# ---------- 7. 临时抽词/抽音频的中间文件 ----------
+/tmp/
+/temp/
+/_tmp/
+/_cto_tmp/
+*.part
+*.crdownload
