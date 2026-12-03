@@ -264,12 +264,13 @@
         '<p class="sub-hint">这句用英文怎么说？想好了翻面</p>';
       return;
     }
+    /* 情景单词：正面给单词 + 要译成英文的中文句子，不再挖空填词。
+       整句仿效、回环熟诵——目标是整句输出，不是拆词回忆。 */
     el.front.innerHTML =
-      '<div class="lab">看例句 · 填出空缺的词</div>' +
-      '<div class="sent">' + (c.blank ? safeHTML(c.blank) : esc(c.ex)) + '</div>' +
-      (c.tip ? '<button class="hintbtn" id="hint"><span class="tip">点一下看提示</span><em>' + esc(c.tip) + '</em></button>' : '');
-    var hb = document.getElementById('hint');
-    if (hb) hb.onclick = function (e) { e.stopPropagation(); hb.classList.add('on'); };
+      '<div class="lab">情景单词 · 把这句中文译成英文</div>' +
+      '<p class="w-front">' + esc(c.w) + '</p>' +
+      '<p class="zh-big">' + esc(c.zh) + '</p>' +
+      '<p class="sub-hint">想好了翻面 · 整句仿效，回环熟诵</p>';
   }
 
   function renderBack(c) {
@@ -289,20 +290,17 @@
         block('生词 / 搭配', safeHTML(c.words) + (c.colloc ? '<p class="colloc">' + esc(c.colloc) + '</p>' : ''));
       return;
     }
-    var pic = c.img ? '<img class="pic" src="img/' + esc(c.img) + '.webp" alt="">' : '';
     var audio = c.snd ? '<audio id="au" preload="auto" src="audio/' + esc(c.snd) + '.mp3"></audio>' : '';
+    /* 对话与语法/搭配默认展开：翻面就能整句仿效，不用再点一次。 */
     var more = function (title, html) {
-      return html ? '<details class="more"><summary>' + title + '</summary><div class="more-b">' + html + '</div></details>' : '';
+      return html ? '<details class="more" open><summary>' + title + '</summary><div class="more-b">' + html + '</div></details>' : '';
     };
     el.back.innerHTML =
-      '<p class="w">' + esc(c.w) + '</p>' +
-      (c.ipa ? '<p class="ipa">' + esc(c.ipa) + '</p>' : '') +
-      pic + audio +
-      (c.pos ? '<span class="lv">' + esc(c.pos) + '</span>' : '') +
-      ((c.exh || c.ex) ? '<p class="ex">' + (c.exh ? safeHTML(c.exh) : esc(c.ex)) + '</p>' : '') +
-      (c.zh ? '<p class="zh">' + esc(c.zh) + '</p>' : '') +
-      (c.scene ? '<p class="scene">' + safeHTML(c.scene) + '</p>' : '') +
-      more('对话', safeHTML(c.dia)) + more('语法 / 搭配', safeHTML(c.gram));
+      '<p class="en-big">' + (c.exh ? safeHTML(c.exh) : esc(c.ex)) + '</p>' +
+      audio +
+      ((c.ipa || c.pos) ? '<p class="meta">' + (c.ipa ? esc(c.ipa) : '') + (c.pos ? ' · ' + esc(c.pos) : '') + '</p>' : '') +
+      more('对话', safeHTML(c.dia)) +
+      more('语法 / 搭配', safeHTML(c.gram));
   }
 
   /* ---------- 翻面 / 评分 ---------- */
@@ -1161,8 +1159,7 @@
   /* ---------- 事件 ---------- */
   function bind() {
     bkBind();
-    el.card.addEventListener('click', function (e) {
-      if (e.target.closest('.hintbtn')) return;
+    el.card.addEventListener('click', function () {
       reveal();
     });
     el.show.addEventListener('click', reveal);

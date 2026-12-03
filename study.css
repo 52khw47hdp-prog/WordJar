@@ -125,7 +125,7 @@ body {
 
 .loading { color: var(--muted); font-size: 13px; margin: 0; }
 
-/* 单词正面 */
+/* 情景单词正面：单词 + 待译中文句 */
 .lab {
   font-size: 11px;
   letter-spacing: .12em;
@@ -133,80 +133,16 @@ body {
   text-transform: uppercase;
 }
 
-.sent {
-  font-size: clamp(19px, 2.4vw, 24px);
-  line-height: 1.7;
-  letter-spacing: .01em;
-  color: #2a251d;
-}
-
-.blank {
-  display: inline-block;
-  min-width: 92px;
-  height: 1.1em;
-  border-bottom: 2px solid #e2c8a2;
-  transform: translateY(2px);
-  margin: 0 4px;
-  background: repeating-linear-gradient(90deg, rgba(240, 220, 190, .35), rgba(240, 220, 190, .35) 6px, transparent 6px, transparent 12px);
-  border-radius: 3px;
-}
-
-.hintbtn {
-  margin-top: 2px;
-  font-size: 12px;
-  color: #a89980;
-  border: 1px dashed #e3d6c1;
-  background: #fffaf1;
-  border-radius: 10px;
-  padding: 7px 12px;
-  cursor: pointer;
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.hintbtn em { font-style: normal; color: #7a6a52; display: none; }
-.hintbtn.on em { display: inline; }
-.hintbtn.on .tip { display: none; }
-
-/* 单词背面 */
-.w {
-  color: #1f1c17;
-  font-size: clamp(30px, 4.4vw, 46px);
+.w-front {
+  font-size: clamp(26px, 3.8vw, 38px);
   font-weight: 700;
-  letter-spacing: .01em;
+  color: #1f1c17;
   margin: 0;
+  line-height: 1.3;
 }
 
-.ipa { font-size: 13.5px; color: #9b8f7c; margin: -6px 0 0; }
-
-.pic {
-  width: min(300px, 62vw);
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 16px;
-  background: #f3efe7;
-  box-shadow: 0 18px 36px -28px rgba(20, 14, 6, .8);
-}
-
-.ex {
-  font-size: 15.5px;
-  line-height: 1.75;
-  color: #3d352c;
-  max-width: 34em;
-  margin: 0;
-}
-
-.zh { font-size: 13.5px; color: #7d7264; margin: 0; }
-
-.lv {
-  font-size: 10.5px;
-  letter-spacing: .1em;
-  color: #b0a593;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 2px 8px;
-}
+/* 单词背面：英文整句为主，对话/语法默认展开 */
+.meta { font-size: 12.5px; color: #9b8f7c; margin: 0; }
 
 /* 口语正面 / 背面 */
 .zh-big {
@@ -425,9 +361,9 @@ kbd {
   .stage { gap: 10px; }
 }
 
-/* 新单词牌组：例句高亮 + 对话 / 语法折叠 */
-.ex .tw, .sent .tw { color: #df7b00; font-weight: 600; }
-html[data-theme="dark"] .ex .tw, html[data-theme="dark"] .sent .tw { color: #ffab45; }
+/* 单词背面：英文整句里的目标词高亮 */
+.en-big .tw { color: #df7b00; font-weight: 600; }
+html[data-theme="dark"] .en-big .tw { color: #ffab45; }
 
 .more {
   width: 100%;
@@ -467,9 +403,6 @@ html[data-theme="dark"] .more summary { color: #9a968c; }
 html[data-theme="dark"] .more-b { color: #bbb6aa; }
 html[data-theme="dark"] .more-b b,
 html[data-theme="dark"] .more-b .dl .say { color: #e6e2d8; }
-
-/* 新牌组没有配图，背面的字更紧凑一点 */
-.card .back .ex { font-size: 15px; }
 
 /* ── 进度备份面板（导出 / 导入） ── */
 .bkwrap {

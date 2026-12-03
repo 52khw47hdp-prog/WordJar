@@ -63,3 +63,8 @@ apikey.*
 /_cto_tmp/
 *.part
 *.crdownload
+
+# ---------- oral_audio（听力音频外置）----------
+# 1400 个 mp3 共 521 MB，不进仓库；本地保留，需要时按 oral_audio/README.md 获取
+/oral_audio/
+!/oral_audio/README.md
